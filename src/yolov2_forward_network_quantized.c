@@ -113,6 +113,31 @@ void gemm_nn_int8_int32(int M, int N, int K, int8_t ALPHA,
     free(c_tmp);
 }
 
+// 기존 gemm_nn_int8_int32를 복사하여 아래와 같이 수정
+void gemm_nn_uint8_int32(int M, int N, int K, int8_t ALPHA,
+    int8_t* A, int lda,
+    uint8_t* B, int ldb, // 입력 B를 uint8_t로 변경
+    int32_t* C, int ldc)
+{
+    int32_t* c_tmp = calloc(N, sizeof(int32_t));
+    int i, j, k;
+    for (i = 0; i < M; ++i) {
+        for (k = 0; k < K; ++k) {
+            // 가중치(A)는 signed, 입력(B)은 unsigned로 연산
+            register int16_t A_PART = ALPHA * A[i * lda + k];
+            for (j = 0; j < N; ++j) {
+                // B[k*ldb + j]가 0~255로 해석되도록 함
+                c_tmp[j] += A_PART * (uint8_t)B[k * ldb + j];
+            }
+        }
+        for (j = 0; j < N; ++j) {
+            C[i * ldc + j] += max_abs(c_tmp[j], MAX_VAL_32);
+            c_tmp[j] = 0;
+        }
+    }
+    free(c_tmp);
+}
+
 void forward_convolutional_layer_q(network net, layer l, network_state state)
 {
 
@@ -124,12 +149,40 @@ void forward_convolutional_layer_q(network net, layer l, network_state state)
     typedef int32_t conv_t;    // l.output
     conv_t *output_q = calloc(l.outputs, sizeof(conv_t));
 
-    state.input_uint8 = (int8_t*)calloc(l.inputs, sizeof(uint8_t)); //state.input_int8 = (int8_t *)calloc(l.inputs, sizeof(int));
+    state.input_uint8 = (uint8_t*)calloc(l.inputs, sizeof(uint8_t)); //state.input_int8 = (int8_t *)calloc(l.inputs, sizeof(int));
     int z;
     for (z = 0; z < l.inputs; ++z) {
         int16_t src = state.input[z] * l.input_quant_multiplier;        
         state.input_uint8[z] = max_abs(src, MAX_VAL_UINT_8);    //state.input_int8[z] = max_abs(src, MAX_VAL_8);
     }
+
+    //////////////////////// input distribution
+    // forward_convolutional_layer_q 함수 내부에 삽입
+    #define BINS 10
+    int hist[BINS] = { 0 };
+    float xmin = 0, xmax = 0;
+
+    // 1. 먼저 전체 범위를 파악 (기존 코드 활용)
+    for (int i = 0; i < l.inputs; i++) {
+        if (state.input[i] < xmin) xmin = state.input[i];
+        if (state.input[i] > xmax) xmax = state.input[i];
+    }
+
+    // 2. 구간별 빈도 계산
+    float step = (xmax - xmin) / BINS;
+    for (int i = 0; i < l.inputs; i++) {
+        int bin = (int)((state.input[i] - xmin) / step);
+        if (bin >= BINS) bin = BINS - 1;
+        if (bin < 0) bin = 0;
+        hist[bin]++;
+    }
+
+    // 3. 결과 출력
+    printf("\nCONV%d Input Distribution [%f ~ %f]:\n", state.index, xmin, xmax);
+    for (int i = 0; i < BINS; i++) {
+        printf("  Bin %d (%.3f ~ %.3f): %d\n", i, xmin + i * step, xmin + (i + 1) * step, hist[i]);
+    }
+    ///////////////////////
 
     //// Profiling range
     ////{{{{
@@ -177,7 +230,7 @@ void forward_convolutional_layer_q(network net, layer l, network_state state)
     int t;    // multi-thread gemm
     #pragma omp parallel for
     for (t = 0; t < m; ++t) {
-        gemm_nn_int8_int32(1, n, k, 1, a + t*k, k, b, n, c + t*n, n);
+        gemm_nn_uint8_int32(1, n, k, 1, a + t*k, k, b, n, c + t*n, n);
     }    
     free(state.input_uint8);    //free(state.input_int8);
 
@@ -302,29 +355,29 @@ void do_quantization(network net) {
 	//{{{		
 	float weight_quant_multiplier[TOTAL_CALIB_LAYER] = {
       16,	  //conv 0
-      64,     //conv 2
-      64,     //conv 4
-      64,     //conv 6
-      64,     //conv 8
-      64,     //conv 10
-      64,     //conv 12
-      64,     //conv 13
-      64,     //conv 14
+      256,     //conv 2
+      256,     //conv 4
+      256,     //conv 6
+      128,     //conv 8
+      512,     //conv 10
+      256,     //conv 12
+      256,     //conv 13
+      256,     //conv 14
       64,     //conv 17
       64};    //conv 20
 	
     float input_quant_multiplier[TOTAL_CALIB_LAYER] = {
-     128,	  //conv 0
+     256,	  //conv 0
       16,     //conv 2
-      16,     //conv 4
-      16,     //conv 6
-      16,     //conv 8
-      16,     //conv 10     
-      16,     //conv 12
-      16,     //conv 13
-      16,     //conv 14
-      16,     //conv 17
-      16};    //conv 20
+      32,     //conv 4
+      32,     //conv 6
+      64,     //conv 8
+      16,     //conv 10     -> can increase to 32
+      32,     //conv 12
+      32,     //conv 13
+      32,     //conv 14
+      64,     //conv 17
+      32};    //conv 20
 
 	printf("Multipler    Input    Weight    Bias\n");
     for (j = 0; j < net.n; ++j) {
@@ -351,6 +404,29 @@ void do_quantization(network net) {
 				
 				++counter;
 			//}}}	
+            
+            ///////////////////////////// weight distribution 
+            // do_quantization 함수 내부, 가중치 양자화 루프 직전에 삽입
+            float w_min = 0, w_max = 0;
+            for (i = 0; i < l->n * filter_size; ++i) {
+                if (l->weights[i] < w_min) w_min = l->weights[i];
+                if (l->weights[i] > w_max) w_max = l->weights[i];
+            }
+
+            int w_hist[BINS] = { 0 };
+            float w_step = (w_max - w_min) / BINS;
+            for (i = 0; i < l->n * filter_size; ++i) {
+                int bin = (int)((l->weights[i] - w_min) / w_step);
+                if (bin >= BINS) bin = BINS - 1;
+                w_hist[bin]++;
+            }
+
+            printf("CONV%d Weight Distribution [%f ~ %f]:\n", j, w_min, w_max);
+            for (int i = 0; i < BINS; i++) {
+                printf("  Bin %d: %d\n", i, w_hist[i]);
+            }
+            //////////////////////////// weight distribution
+
             // Weight Quantization
 			for (fil = 0; fil < l->n; ++fil) {          // 
                 for (i = 0; i < filter_size; ++i) {
@@ -358,6 +434,43 @@ void do_quantization(network net) {
                     l->weights_int8[fil*filter_size + i] = max_abs(w, MAX_VAL_8); // Clip
                 }
             }
+
+            /////////////////////// bias distribution
+            
+            float b_min = 0, b_max = 0;
+            // 1. 편향의 전체 범위 파악
+            for (int k = 0; k < l->n; ++k) {
+                if (l->biases[k] < b_min) b_min = l->biases[k];
+                if (l->biases[k] > b_max) b_max = l->biases[k];
+            }
+
+            // 2. 히스토그램 계산
+            int b_hist[10] = { 0 };
+            float b_step = (b_max - b_min) / 10;
+            if (b_step == 0) b_step = 1.0f; // 모든 값이 같을 경우 대비
+
+            for (int k = 0; k < l->n; ++k) {
+                int bin = (int)((l->biases[k] - b_min) / b_step);
+                if (bin >= 10) bin = 9;
+                if (bin < 0) bin = 0;
+                b_hist[bin]++;
+            }
+
+            // 3. 결과 출력
+            printf("CONV%d Bias float Range: [%f ~ %f]\n", j, b_min, b_max);
+            // 현재 설정된 multiplier를 곱했을 때 int16 범위를 넘는지 미리 계산
+            float current_b_mult = l->input_quant_multiplier * l->weights_quant_multiplier;
+            float expected_max = b_max * current_b_mult;
+            float expected_min = b_min * current_b_mult;
+
+            printf("  -> Expected int16 Range: [%.1f ~ %.1f] (Limit: +/- 32767)\n", expected_min, expected_max);
+            if (fabs(expected_max) > 32767 || fabs(expected_min) > 32767) {
+                printf("  !! WARNING: Bias overflow detected in CONV%d !!\n", j);
+            }
+            
+            /////////////////////// bias distribution
+
+
 
             // Bias Quantization
             float biases_multiplier = (l->weights_quant_multiplier * l->input_quant_multiplier);

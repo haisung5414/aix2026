@@ -1,0 +1,279 @@
+Multipler    Input    Weight    Bias
+CONV0 Weight Distribution [-5.991910 ~ 6.074684]:
+  Bin 0: 2
+  Bin 1: 7
+  Bin 2: 18
+  Bin 3: 52
+  Bin 4: 138
+  Bin 5: 142
+  Bin 6: 51
+  Bin 7: 15
+  Bin 8: 5
+  Bin 9: 2
+ CONV0:         128     16      2048
+CONV2 Weight Distribution [-0.645637 ~ 0.488026]:
+  Bin 0: 1
+  Bin 1: 1
+  Bin 2: 16
+  Bin 3: 76
+  Bin 4: 569
+  Bin 5: 2839
+  Bin 6: 1012
+  Bin 7: 79
+  Bin 8: 11
+  Bin 9: 4
+ CONV2:         16      64      1024
+CONV4 Weight Distribution [-0.665589 ~ 0.662135]:
+  Bin 0: 2
+  Bin 1: 6
+  Bin 2: 62
+  Bin 3: 767
+  Bin 4: 9242
+  Bin 5: 7892
+  Bin 6: 432
+  Bin 7: 27
+  Bin 8: 0
+  Bin 9: 2
+ CONV4:         16      64      1024
+CONV6 Weight Distribution [-0.392554 ~ 0.609064]:
+  Bin 0: 11
+  Bin 1: 152
+  Bin 2: 3643
+  Bin 3: 42613
+  Bin 4: 25992
+  Bin 5: 1237
+  Bin 6: 66
+  Bin 7: 10
+  Bin 8: 2
+  Bin 9: 2
+ CONV6:         16      64      1024
+CONV8 Weight Distribution [-0.591401 ~ 0.913301]:
+  Bin 0: 19
+  Bin 1: 220
+  Bin 2: 5346
+  Bin 3: 173079
+  Bin 4: 113357
+  Bin 5: 2644
+  Bin 6: 213
+  Bin 7: 25
+  Bin 8: 5
+  Bin 9: 4
+ CONV8:         16      64      1024
+CONV10 Weight Distribution [-0.118868 ~ 0.175363]:
+  Bin 0: 14
+  Bin 1: 283
+  Bin 2: 13879
+  Bin 3: 552705
+  Bin 4: 593698
+  Bin 5: 18265
+  Bin 6: 705
+  Bin 7: 86
+  Bin 8: 10
+  Bin 9: 3
+ CONV10:        16      64      1024
+CONV12 Weight Distribution [-0.466676 ~ 0.368760]:
+  Bin 0: 3
+  Bin 1: 9
+  Bin 2: 47
+  Bin 3: 783
+  Bin 4: 20173
+  Bin 5: 81714
+  Bin 6: 26890
+  Bin 7: 1378
+  Bin 8: 69
+  Bin 9: 6
+ CONV12:        16      64      1024
+CONV13 Weight Distribution [-0.384676 ~ 0.455816]:
+  Bin 0: 4
+  Bin 1: 94
+  Bin 2: 1576
+  Bin 3: 56404
+  Bin 4: 1016054
+  Bin 5: 102209
+  Bin 6: 3047
+  Bin 7: 233
+  Bin 8: 24
+  Bin 9: 3
+ CONV13:        16      64      1024
+CONV14 Weight Distribution [-0.665802 ~ 0.418198]:
+  Bin 0: 4
+  Bin 1: 0
+  Bin 2: 14
+  Bin 3: 143
+  Bin 4: 3038
+  Bin 5: 41458
+  Bin 6: 53731
+  Bin 7: 1365
+  Bin 8: 81
+  Bin 9: 6
+ CONV14:        16      64      1024
+CONV17 Weight Distribution [-1.094210 ~ 1.044703]:
+  Bin 0: 3
+  Bin 1: 30
+  Bin 2: 192
+  Bin 3: 1195
+  Bin 4: 13058
+  Bin 5: 16057
+  Bin 6: 1830
+  Bin 7: 339
+  Bin 8: 55
+  Bin 9: 9
+ CONV17:        16      64      1024
+CONV20 Weight Distribution [-0.704046 ~ 0.518755]:
+  Bin 0: 3
+  Bin 1: 13
+  Bin 2: 134
+  Bin 3: 1337
+  Bin 4: 8199
+  Bin 5: 55405
+  Bin 6: 8809
+  Bin 7: 841
+  Bin 8: 127
+  Bin 9: 12
+ CONV20:        16      64      1024
+
+ Saving quantized model...
+
+ Saving quantized weights, bias, and scale for CONV00
+ Saving quantized weights, bias, and scale for CONV02
+ Saving quantized weights, bias, and scale for CONV04
+ Saving quantized weights, bias, and scale for CONV06
+ Saving quantized weights, bias, and scale for CONV08
+ Saving quantized weights, bias, and scale for CONV10
+ Saving quantized weights, bias, and scale for CONV12
+ Saving quantized weights, bias, and scale for CONV13
+ Saving quantized weights, bias, and scale for CONV14
+ Saving quantized weights, bias, and scale for CONV17
+ Saving quantized weights, bias, and scale for CONV20
+
+CONV0 Input Distribution [0.000000 ~ 1.000000]:
+  Bin 0 (0.000 ~ 0.100): 7029
+  Bin 1 (0.100 ~ 0.200): 12081
+  Bin 2 (0.200 ~ 0.300): 6444
+  Bin 3 (0.300 ~ 0.400): 11292
+  Bin 4 (0.400 ~ 0.500): 42683
+  Bin 5 (0.500 ~ 0.600): 81468
+  Bin 6 (0.600 ~ 0.700): 30036
+  Bin 7 (0.700 ~ 0.800): 2359
+  Bin 8 (0.800 ~ 0.900): 883
+  Bin 9 (0.900 ~ 1.000): 2333
+
+CONV2 Input Distribution [0.000000 ~ 20.238281]:
+  Bin 0 (0.000 ~ 2.024): 246048
+  Bin 1 (2.024 ~ 4.048): 11487
+  Bin 2 (4.048 ~ 6.071): 3189
+  Bin 3 (6.071 ~ 8.095): 934
+  Bin 4 (8.095 ~ 10.119): 356
+  Bin 5 (10.119 ~ 12.143): 80
+  Bin 6 (12.143 ~ 14.167): 33
+  Bin 7 (14.167 ~ 16.191): 9
+  Bin 8 (16.191 ~ 18.214): 5
+  Bin 9 (18.214 ~ 20.238): 3
+
+CONV4 Input Distribution [0.000000 ~ 9.934570]:
+  Bin 0 (0.000 ~ 0.993): 111688
+  Bin 1 (0.993 ~ 1.987): 14665
+  Bin 2 (1.987 ~ 2.980): 3229
+  Bin 3 (2.980 ~ 3.974): 953
+  Bin 4 (3.974 ~ 4.967): 349
+  Bin 5 (4.967 ~ 5.961): 102
+  Bin 6 (5.961 ~ 6.954): 51
+  Bin 7 (6.954 ~ 7.948): 23
+  Bin 8 (7.948 ~ 8.941): 9
+  Bin 9 (8.941 ~ 9.935): 3
+
+CONV6 Input Distribution [0.000000 ~ 7.396484]:
+  Bin 0 (0.000 ~ 0.740): 54325
+  Bin 1 (0.740 ~ 1.479): 8000
+  Bin 2 (1.479 ~ 2.219): 2249
+  Bin 3 (2.219 ~ 2.959): 626
+  Bin 4 (2.959 ~ 3.698): 217
+  Bin 5 (3.698 ~ 4.438): 85
+  Bin 6 (4.438 ~ 5.178): 23
+  Bin 7 (5.178 ~ 5.917): 7
+  Bin 8 (5.917 ~ 6.657): 3
+  Bin 9 (6.657 ~ 7.396): 1
+
+CONV8 Input Distribution [0.000000 ~ 5.318359]:
+  Bin 0 (0.000 ~ 0.532): 22840
+  Bin 1 (0.532 ~ 1.064): 6096
+  Bin 2 (1.064 ~ 1.596): 2261
+  Bin 3 (1.596 ~ 2.127): 909
+  Bin 4 (2.127 ~ 2.659): 388
+  Bin 5 (2.659 ~ 3.191): 181
+  Bin 6 (3.191 ~ 3.723): 69
+  Bin 7 (3.723 ~ 4.255): 14
+  Bin 8 (4.255 ~ 4.787): 7
+  Bin 9 (4.787 ~ 5.318): 3
+
+CONV10 Input Distribution [0.000000 ~ 10.572266]:
+  Bin 0 (0.000 ~ 1.057): 10912
+  Bin 1 (1.057 ~ 2.114): 3411
+  Bin 2 (2.114 ~ 3.172): 1294
+  Bin 3 (3.172 ~ 4.229): 467
+  Bin 4 (4.229 ~ 5.286): 175
+  Bin 5 (5.286 ~ 6.343): 77
+  Bin 6 (6.343 ~ 7.401): 25
+  Bin 7 (7.401 ~ 8.458): 18
+  Bin 8 (8.458 ~ 9.515): 4
+  Bin 9 (9.515 ~ 10.572): 1
+
+CONV12 Input Distribution [0.000000 ~ 5.578125]:
+  Bin 0 (0.000 ~ 0.558): 15332
+  Bin 1 (0.558 ~ 1.116): 8710
+  Bin 2 (1.116 ~ 1.673): 5740
+  Bin 3 (1.673 ~ 2.231): 2257
+  Bin 4 (2.231 ~ 2.789): 553
+  Bin 5 (2.789 ~ 3.347): 136
+  Bin 6 (3.347 ~ 3.905): 36
+  Bin 7 (3.905 ~ 4.463): 0
+  Bin 8 (4.463 ~ 5.020): 0
+  Bin 9 (5.020 ~ 5.578): 4
+
+CONV13 Input Distribution [0.000000 ~ 3.347656]:
+  Bin 0 (0.000 ~ 0.335): 11549
+  Bin 1 (0.335 ~ 0.670): 1979
+  Bin 2 (0.670 ~ 1.004): 1420
+  Bin 3 (1.004 ~ 1.339): 788
+  Bin 4 (1.339 ~ 1.674): 380
+  Bin 5 (1.674 ~ 2.009): 173
+  Bin 6 (2.009 ~ 2.343): 58
+  Bin 7 (2.343 ~ 2.678): 24
+  Bin 8 (2.678 ~ 3.013): 11
+  Bin 9 (3.013 ~ 3.348): 2
+
+CONV14 Input Distribution [0.000000 ~ 5.943359]:
+  Bin 0 (0.000 ~ 0.594): 23710
+  Bin 1 (0.594 ~ 1.189): 5364
+  Bin 2 (1.189 ~ 1.783): 2136
+  Bin 3 (1.783 ~ 2.377): 851
+  Bin 4 (2.377 ~ 2.972): 386
+  Bin 5 (2.972 ~ 3.566): 197
+  Bin 6 (3.566 ~ 4.160): 80
+  Bin 7 (4.160 ~ 4.755): 36
+  Bin 8 (4.755 ~ 5.349): 7
+  Bin 9 (5.349 ~ 5.943): 1
+
+CONV17 Input Distribution [0.000000 ~ 3.347656]:
+  Bin 0 (0.000 ~ 0.335): 11549
+  Bin 1 (0.335 ~ 0.670): 1979
+  Bin 2 (0.670 ~ 1.004): 1420
+  Bin 3 (1.004 ~ 1.339): 788
+  Bin 4 (1.339 ~ 1.674): 380
+  Bin 5 (1.674 ~ 2.009): 173
+  Bin 6 (2.009 ~ 2.343): 58
+  Bin 7 (2.343 ~ 2.678): 24
+  Bin 8 (2.678 ~ 3.013): 11
+  Bin 9 (3.013 ~ 3.348): 2
+
+CONV20 Input Distribution [0.000000 ~ 10.572266]:
+  Bin 0 (0.000 ~ 1.057): 81552
+  Bin 1 (1.057 ~ 2.114): 11731
+  Bin 2 (2.114 ~ 3.172): 3260
+  Bin 3 (3.172 ~ 4.229): 1185
+  Bin 4 (4.229 ~ 5.286): 385
+  Bin 5 (5.286 ~ 6.343): 125
+  Bin 6 (6.343 ~ 7.401): 40
+  Bin 7 (7.401 ~ 8.458): 20
+  Bin 8 (8.458 ~ 9.515): 4
+  Bin 9 (9.515 ~ 10.572): 2
