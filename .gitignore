@@ -1,0 +1,51 @@
+# --- Visual Studio & 빌드 결과물 ---
+.vs/
+x64/
+yolo_cpu/x64/
+Debug/
+Release/
+*.exe
+*.pdb
+*.ilk
+*.obj
+*.iobj
+*.ipdb
+*.tlog
+*.lastbuildstate
+*.recipe
+*.idb
+*.log
+*.suo
+*.db
+
+# --- 대용량 데이터 및 모델 (필요시 제외) ---
+# 가중치 파일은 용량이 크므로 GitHub보다는 별도 링크로 관리하는 게 정석입니다.
+bin/*.weights
+
+# 데이터셋 폴더 전체 제외
+bin/dataset/
+
+# --- 테스트 로그 및 결과물 (.hex 파일들) ---
+# 수많은 .hex 파일은 저장소 용량을 엄청나게 차지합니다.
+# 꼭 필요한 경우가 아니라면 제외하는 것을 추천합니다.
+bin/log_feamap/
+bin/log_param/
+bin/log_result_fpga/
+bin/arxiv/
+*.hex
+
+# --- 강의 자료 및 백업 ---
+aix2026/
+*.zip
+*.pdf
+src/*.work
+dd.txt
+
+# --- 예외 (올려야 하는 것) ---
+!bin/*.cfg
+!bin/*.data
+!bin/*.names
+!bin/*.sh
+!bin/*.cmd
+!src/*.c
+!src/*.h
