@@ -380,6 +380,7 @@ int main(int argc, char **argv)
     gpu_index = -1;
 #endif
     run_detector(argc, argv);
+    save_total_hist_csv();
 #endif 
     return 0;
 }

@@ -11,6 +11,16 @@
 #define MAX_VAL_32      2147483647  // 31-bit (1-bit sign)
 #define MAX_VAL_UINT_8  255
 
+// distribution check
+#define BINS 10
+#define HIST_BINS 20 
+#define MAX_LAYERS 35
+
+float FIXED_MAX = 20.0f;
+long long total_input_hist[MAX_LAYERS][HIST_BINS] = { 0 };
+///
+
+
 int const run_single_image_test = 1;
 
 int max_abs(int src, int max_val)
@@ -158,31 +168,39 @@ void forward_convolutional_layer_q(network net, layer l, network_state state)
 
     //////////////////////// input distribution
     // forward_convolutional_layer_q 함수 내부에 삽입
-    #define BINS 10
-    int hist[BINS] = { 0 };
-    float xmin = 0, xmax = 0;
+    //int hist[BINS] = { 0 };
+    //float xmin = 0, xmax = 0;
 
-    // 1. 먼저 전체 범위를 파악 (기존 코드 활용)
-    for (int i = 0; i < l.inputs; i++) {
-        if (state.input[i] < xmin) xmin = state.input[i];
-        if (state.input[i] > xmax) xmax = state.input[i];
-    }
+    //// 1. 먼저 전체 범위를 파악 (기존 코드 활용)
+    //for (int i = 0; i < l.inputs; i++) {
+    //    if (state.input[i] < xmin) xmin = state.input[i];
+    //    if (state.input[i] > xmax) xmax = state.input[i];
+    //}
 
-    // 2. 구간별 빈도 계산
-    float step = (xmax - xmin) / BINS;
-    for (int i = 0; i < l.inputs; i++) {
-        int bin = (int)((state.input[i] - xmin) / step);
-        if (bin >= BINS) bin = BINS - 1;
-        if (bin < 0) bin = 0;
-        hist[bin]++;
-    }
+    //// 2. 구간별 빈도 계산
+    //float step = (xmax - xmin) / BINS;
+    //for (int i = 0; i < l.inputs; i++) {
+    //    int bin = (int)((state.input[i] - xmin) / step);
+    //    if (bin >= BINS) bin = BINS - 1;
+    //    if (bin < 0) bin = 0;
+    //    hist[bin]++;
+    //}
 
-    // 3. 결과 출력
-    printf("\nCONV%d Input Distribution [%f ~ %f]:\n", state.index, xmin, xmax);
-    for (int i = 0; i < BINS; i++) {
-        printf("  Bin %d (%.3f ~ %.3f): %d\n", i, xmin + i * step, xmin + (i + 1) * step, hist[i]);
-    }
+    //// 3. 결과 출력
+    //printf("\nCONV%d Input Distribution [%f ~ %f]:\n", state.index, xmin, xmax);
+    //for (int i = 0; i < BINS; i++) {
+    //    printf("  Bin %d (%.3f ~ %.3f): %d\n", i, xmin + i * step, xmin + (i + 1) * step, hist[i]);
+    //}
     ///////////////////////
+
+    float step = FIXED_MAX / HIST_BINS;
+    for (int i = 0; i < l.inputs; i++) {
+        float val = state.input[i];
+        int bin = (int)(val / step);
+
+        if (bin >= HIST_BINS) bin = HIST_BINS - 1;
+        total_input_hist[state.index][bin]++;
+    }
 
     //// Profiling range
     ////{{{{
@@ -325,6 +343,35 @@ void yolov2_forward_network_q(network net, network_state state)
     }
 }
 
+// Save input data distribution as CSV file
+void save_total_hist_csv() {
+    FILE* fp = fopen("C:/skeleton/bin/total_input_distribution.csv", "w");
+    if (!fp) return;
+
+    // 헤더 작성
+    fprintf(fp, "Layer");
+    for (int i = 0; i < HIST_BINS; i++) {
+        fprintf(fp, ",Bin_%.2f_to_%.2f", (FIXED_MAX / HIST_BINS) * i, (FIXED_MAX / HIST_BINS) * (i + 1));
+    }
+    fprintf(fp, "\n");
+
+    // 데이터 작성
+    for (int i = 0; i < MAX_LAYERS; i++) {
+        // 데이터가 하나라도 쌓인 레이어만 기록
+        long long sum = 0;
+        for (int j = 0; j < HIST_BINS; j++) sum += total_input_hist[i][j];
+        if (sum == 0) continue;
+
+        fprintf(fp, "CONV%d", i);
+        for (int j = 0; j < HIST_BINS; j++) {
+            fprintf(fp, ",%lld", total_input_hist[i][j]);
+        }
+        fprintf(fp, "\n");
+    }
+    fclose(fp);
+    printf("\n[Success] Total input distribution saved to CSV.\n");
+}
+
 // detect on CPU
 float *network_predict_quantized(network net, float *input)
 {
@@ -372,7 +419,7 @@ void do_quantization(network net) {
       32,     //conv 4
       32,     //conv 6
       64,     //conv 8
-      16,     //conv 10     -> can increase to 32
+      32,     //conv 10     -> can increase to 32
       32,     //conv 12
       32,     //conv 13
       32,     //conv 14
